@@ -8,6 +8,7 @@
     </div>
     <div>
       <button class="btn gold" type="button" data-print>Print sheet</button>
+      <a class="btn secondary" href="{% url 'checkout_all' event.pk %}">Back to checkout sheets</a>
       <a class="btn secondary" href="{% url 'event_detail' event.pk %}">Back to workspace</a>
     </div>
   </div>

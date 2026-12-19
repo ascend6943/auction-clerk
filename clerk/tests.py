@@ -57,6 +57,7 @@ class AuctionWorkflowTests(TestCase):
         cls.outsider = Bidder.objects.create(event=cls.other, number=9, name="Pat")
         cls.workspace = reverse("event_detail", args=[cls.event.pk])
         cls.ledger = reverse("ledger", args=[cls.event.pk])
+        cls.bidders = reverse("bidders", args=[cls.event.pk])
         cls.catalog = reverse("catalog_lots", args=[cls.event.pk])
         cls.checkout = reverse("checkout_all", args=[cls.event.pk])
         cls.invoice = reverse("checkout_bidder", args=[cls.event.pk, cls.buyer.pk])
@@ -135,7 +136,12 @@ class AuctionWorkflowTests(TestCase):
         self.assertEqual(workspace.context["unassigned_count"], 1)
         ledger = self.client.get(self.ledger)
         self.assertEqual([s.lot for s in ledger.context["sales"]], [2, 30, 12])
-        self.assertContains(ledger, "$50.20")
+        self.assertContains(workspace, self.bidders)
+        self.assertNotContains(ledger, "$50.20")
+        bidders = self.client.get(self.bidders)
+        self.assertContains(bidders, "$50.20")
+        self.assertNotContains(bidders, "Desk")
+        self.assertNotContains(bidders, self.outsider.name)
         self.assertNotContains(ledger, self.outsider.name)
 
     def test_invalid_sales_do_not_save(self):
@@ -197,7 +203,23 @@ class AuctionWorkflowTests(TestCase):
         self.assertRedirects(self.client.post(delete_sale), self.ledger)
         self.assertContains(self.client.get(self.catalog), "Available")
         self.assertRedirects(self.client.post(delete_lot), self.catalog)
-        self.assertRedirects(self.client.post(delete_bidder), self.ledger)
+        self.assertRedirects(self.client.post(delete_bidder), self.bidders)
+
+    def test_reports_on_event_list_and_printable_pdf(self):
+        listing = self.client.get(reverse("event_list"))
+        workspace = self.client.get(self.workspace)
+        for name in ("export_pdf", "export_csv", "export_xlsx", "event_edit"):
+            url = reverse(name, args=[self.event.pk])
+            self.assertContains(listing, url)
+            self.assertNotContains(workspace, url)
+        url = reverse("export_pdf", args=[self.event.pk])
+        self.assertEqual(self.client.get(url)["Content-Type"], "application/pdf")
+        self.record(description="Chairs & tables <set>")
+        self.record(lot=14, bidder_lookup="")
+        CatalogLot.objects.create(event=self.event, number=15, description="Lamp")
+        pdf = self.client.get(url)
+        self.assertTrue(pdf.content.startswith(b"%PDF-"))
+        self.assertTrue(pdf["Content-Disposition"].startswith("inline;"))
 
     def test_exports_include_totals_and_lot_status(self):
         CatalogLot.objects.create(event=self.event, number=12, description="Lamp")
@@ -275,8 +297,7 @@ class EventDeletionTests(TestCase):
         workspace = self.client.get(
             reverse("event_detail", args=[self.event.pk])
         )
-        self.assertContains(workspace, self.delete_url)
-        self.assertContains(workspace, "Delete sale")
+        self.assertNotContains(workspace, self.delete_url)
 
     def test_confirmation_page_is_safe_and_can_cancel(self):
         response = self.client.get(self.delete_url)

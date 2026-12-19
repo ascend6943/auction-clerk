@@ -1,0 +1,83 @@
+<script>
+  (() => {
+    const input = document.querySelector(".bidder-picker input");
+    const list = document.getElementById("bidder-results");
+    const choices = Array.from(input.list.options);
+    // Native datalists don't expose which suggestion the browser puts first.
+    input.removeAttribute("list");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-controls", list.id);
+    input.setAttribute("aria-autocomplete", "list");
+    let active;
+
+    function close() {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = null;
+    }
+    function highlight(row) {
+      if (active) active.setAttribute("aria-selected", "false");
+      active = row;
+      row.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", row.id);
+      row.scrollIntoView({block: "nearest"});
+    }
+    function choose(row) {
+      input.value = row.textContent;
+      close();
+    }
+    function search() {
+      close();
+      list.replaceChildren();
+      const query = input.value.trim().toLowerCase();
+      if (!query) return;
+      const numeric = /^#?\d+$/.test(query);
+      const digits = query.replace(/^#?0*/, "");
+      const groups = [[], [], []];
+      for (const option of choices) {
+        const label = option.value.toLowerCase();
+        const name = label.replace(/^#\d+( - )?/, "");
+        const key = numeric ? option.dataset.number : query.startsWith("#") ? label : name;
+        const term = numeric ? digits : query;
+        if (!term) continue;
+        if (key === term) groups[0].push(option);
+        else if (key.startsWith(term)) groups[1].push(option);
+        else if (!numeric && key.includes(term)) groups[2].push(option);
+      }
+      for (const option of groups.flat()) {
+        const row = document.createElement("div");
+        row.id = "buyer-" + option.dataset.bidderId;
+        row.setAttribute("role", "option");
+        row.textContent = option.value;
+        row.addEventListener("mousedown", event => event.preventDefault());
+        row.addEventListener("click", () => choose(row));
+        list.append(row);
+      }
+      if (!list.firstChild) return;
+      list.hidden = false;
+      list.scrollTop = 0;
+      input.setAttribute("aria-expanded", "true");
+      highlight(list.firstChild);
+    }
+    close();
+    input.addEventListener("input", search);
+    input.addEventListener("blur", close);
+    input.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      if (event.key === "Tab" && !event.shiftKey && active) {
+        choose(active); // Keep normal Tab focus movement.
+      } else if (event.key === "Enter" && active) {
+        event.preventDefault();
+        choose(active);
+      } else if (event.key === "Escape") {
+        close();
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!active) search();
+        else if (event.key === "ArrowDown") highlight(active.nextSibling || list.firstChild);
+        else highlight(active.previousSibling || list.lastChild);
+      }
+    });
+  })();
+</script>

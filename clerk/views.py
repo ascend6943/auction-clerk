@@ -100,6 +100,13 @@ def ledger(request, pk):
     return render(request, "clerk/ledger.html", {
         "event": event,
         "sales": event.sales.select_related("bidder").order_by("-created_at", "-pk"),
+    })
+
+
+def bidders(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    return render(request, "clerk/bidders.html", {
+        "event": event,
         "bidders": event.bidders.prefetch_related("sales"),
     })
 
@@ -156,7 +163,7 @@ def bidder_form(request, pk):
         if form.is_valid():
             saved = form.save()
             messages.success(request, f"Bidder #{saved.number} updated.")
-            return redirect("ledger", pk=event.pk)
+            return redirect("bidders", pk=event.pk)
     else:
         form = BidderForm(instance=bidder, event=event)
     return render(
@@ -166,7 +173,7 @@ def bidder_form(request, pk):
             "form": form,
             "title": f"Edit bidder #{bidder.number}",
             "submit_label": "Save bidder",
-            "cancel_url": "ledger",
+            "cancel_url": "bidders",
             "cancel_args": [event.pk],
             "event": event,
         },
@@ -182,18 +189,18 @@ def bidder_delete(request, pk):
             f"Bidder #{bidder.number} has recorded lots. Reassign or delete those "
             "lots before removing the bidder.",
         )
-        return redirect("ledger", pk=event.pk)
+        return redirect("bidders", pk=event.pk)
     if request.method == "POST":
         bidder.delete()
         messages.success(request, f"Bidder #{bidder.number} removed.")
-        return redirect("ledger", pk=event.pk)
+        return redirect("bidders", pk=event.pk)
     return render(
         request,
         "clerk/confirm_delete.html",
         {
             "object": bidder,
             "description": f"bidder #{bidder.number}",
-            "cancel_url": "ledger",
+            "cancel_url": "bidders",
             "cancel_args": [event.pk],
         },
     )
@@ -336,6 +343,12 @@ def checkout_bidder(request, pk, bidder_pk):
 def download_csv(request, pk):
     event = get_object_or_404(Event, pk=pk)
     return export_csv(event)
+
+
+def download_pdf(request, pk):
+    from .report import export_pdf
+
+    return export_pdf(get_object_or_404(Event, pk=pk))
 
 
 def download_xlsx(request, pk):

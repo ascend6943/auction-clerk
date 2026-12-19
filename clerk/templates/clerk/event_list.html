@@ -13,7 +13,7 @@
     {% if events %}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Sale</th><th>Date</th><th>Location</th><th class="num">Lots</th><th class="num">Bidders</th><th></th></tr></thead>
+          <thead><tr><th>Sale</th><th>Date</th><th>Location</th><th class="num">Lots</th><th class="num">Bidders</th><th>Reports</th><th>Manage</th></tr></thead>
           <tbody>
             {% for event in events %}
               <tr>
@@ -22,6 +22,11 @@
                 <td>{{ event.location|default:"—" }}</td>
                 <td class="num">{{ event.sales.count }}</td>
                 <td class="num">{{ event.bidders.count }}</td>
+                <td><div class="row-actions">
+                  <a class="btn small" href="{% url 'export_pdf' event.pk %}" target="_blank" rel="noopener">PDF report</a>
+                  <a class="btn small secondary" href="{% url 'export_csv' event.pk %}">Export CSV</a>
+                  <a class="btn small secondary" href="{% url 'export_xlsx' event.pk %}">Export XLSX</a>
+                </div></td>
                 <td class="row-actions">
                   <a class="btn small secondary" href="{% url 'event_edit' event.pk %}">Edit</a>
                   <a class="btn small danger" href="{% url 'event_delete' event.pk %}">Delete</a>

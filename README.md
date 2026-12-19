@@ -11,9 +11,9 @@ ledger, numbered bidders, per-bidder checkout sheets, and spreadsheet exports.
 
 ## Features
 
-- Multiple sale events, each with its own bidders and lots; delete an event from the sale list or its workspace (with confirmation).
+- Manage events, export spreadsheets and print a PDF report from **Sale events**.
 - Optionally pre-load lots to reserve their numbers. Type a reserved number to fill in its item and quantity, or leave the number blank for a new item.
-- Review sales newest first and jump to the bidder list under **Ledger & bidders**.
+- Review sales newest first in **Sales history**. See each buyer's lots and totals in **Bidders**.
 - Quick entry of lots: enter the amount and buyer at sale time.
 - Type a bidder number or name and press Tab to accept the highlighted suggestion.
 - Bidders are numbered from 1 within each event; names/phones can be added later.
@@ -33,6 +33,8 @@ ledger, numbered bidders, per-bidder checkout sheets, and spreadsheet exports.
 From this directory:
 
 ```bash
+../.venv/bin/python3 -m pip install -r requirements.txt
+../.venv/bin/python3 manage.py migrate
 ../.venv/bin/python3 manage.py runserver 0.0.0.0:8000
 ```
 
@@ -46,7 +48,7 @@ it up before making changes. Only to intentionally start over, delete it and run
 ../.venv/bin/python3 manage.py migrate
 ```
 
-Dependencies are installed in the sibling `.venv` (`django` and `openpyxl`).
+Dependencies are installed in the sibling `.venv` (Django, openpyxl and ReportLab).
 When settings are first loaded, the app generates a private `.secret_key` file
 in this directory; keep it out of source control and back it up with the
 database if you want sessions to survive a reinstall. Set `DJANGO_SECRET_KEY`

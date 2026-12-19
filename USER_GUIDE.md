@@ -35,13 +35,13 @@ After you open an event, the row of pills across the top gives you:
 | Pill | Purpose |
 | --- | --- |
 | **Workspace** | Record sales, add bidders, and check totals. |
-| **Ledger & bidders** | Review sales newest first, correct records, or jump to the bidder list. |
+| **Sales history** | Review sales newest first and correct records. |
+| **Bidders** | Review bidder details, lot counts, and totals. |
 | **Pre-load lots** | Enter item descriptions and lot numbers before the sale. |
 | **Checkout sheets** | Find or print buyer checkout sheets. |
-| **Sale details** | Edit the event title, date, location, and notes. |
-| **Export CSV** / **Export XLSX** | Download the event's data. |
-| **All sales** | Return to the list of sale events. |
-| **Delete sale** | Remove the event after confirmation. |
+
+Use **Sale events** at the top right to edit or delete an event, download
+spreadsheets, or open a printable PDF report.
 
 ## 1. Create or open a sale event
 
@@ -108,7 +108,7 @@ On the **Workspace**, use **Record a sale**.
 | **Lot #** | Type a pre-loaded lot number, or leave blank. |
 | **Description** | Filled from the pre-loaded lot, or type it yourself. |
 | **Amount** | Unit price for this sale. |
-| **Qty** | Quantity; defaults to 1. |
+| **Quantity** | Starts at 1 or the pre-loaded quantity. Tab skips it; click to change it. |
 | **Bidder** | Type a bidder number or name, or leave blank. |
 | **Notes** | Optional. |
 
@@ -143,7 +143,7 @@ Leaving the field blank records the lot as **Unassigned**; you can edit it later
   sale before reusing the number.
 - Click **Record sale** to save immediately. There is no separate Save button on
   this form.
-- Use **Edit** or **Delete** in the **Sales ledger** to correct a sale.
+- Use **Edit** or **Delete** in **Sales history** to correct a sale.
 
 ## 5. Checkout sheets
 
@@ -151,8 +151,9 @@ Open **Checkout sheets** from the event navigation.
 
 ### One buyer
 
-In **Find one buyer**, type a bidder number or name and click **Open checkout
-sheet**. The app opens that buyer's sheet directly.
+In **Find one buyer**, type a bidder number or name. Press **Tab** to accept
+the highlighted suggestion, then **Enter** to open the sheet. Select
+**Back to checkout sheets** to look up the next buyer.
 
 ### All buyers
 
@@ -173,7 +174,10 @@ it is decided separately at the time the sheet is used.
 
 ## 6. Exports
 
-Use **Export CSV** or **Export XLSX** from the event navigation.
+Open **Sale events** and choose **Export CSV**, **Export XLSX**, or **PDF report**
+beside the event. The PDF opens in a new tab for printing or saving. It includes
+all recorded lots and buyers, bidder totals, and any unsold pre-loaded lots.
+Unassigned sales count toward total sales but not toward any bidder's total.
 
 Downloaded filenames are based on the event title and sale date, with unsafe
 characters replaced by underscores.

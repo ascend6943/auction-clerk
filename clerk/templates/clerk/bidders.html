@@ -1,0 +1,34 @@
+{% extends "clerk/base.html" %}
+{% block title %}Bidders | {{ event.title }}{% endblock %}
+{% block content %}
+  <h1>{{ event.title }}</h1>
+  <p class="muted">{{ event.sale_date|date:"l, F j, Y" }}</p>
+  {% include "clerk/event_tabs.html" with active="bidders" %}
+  <section class="card">
+    <h2>Bidders</h2>
+    {% if bidders %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th class="num">Lots</th><th class="num">Total</th><th class="no-print"></th></tr></thead>
+          <tbody>
+            {% for bidder in bidders %}
+              <tr>
+                <td><a href="{% url 'checkout_bidder' event.pk bidder.pk %}">#{{ bidder.number }}</a></td>
+                <td>{{ bidder.name|default:"—" }}</td>
+                <td>{{ bidder.phone|default:"—" }}</td>
+                <td class="num">{{ bidder.sales.count }}</td>
+                <td class="num">${{ bidder.total|floatformat:2 }}</td>
+                <td class="no-print row-actions">
+                  <a class="btn small secondary" href="{% url 'bidder_edit' bidder.pk %}">Edit</a>
+                  <a class="btn small secondary" href="{% url 'bidder_delete' bidder.pk %}">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No bidders registered yet. Add a bidder in Workspace.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -30,6 +30,7 @@ A typical installation uses:
 | Python | 3.12.3 |
 | Django | 6.1.3 |
 | openpyxl | 3.1.5 |
+| ReportLab | 5.1.3 |
 | Web server | Django `runserver` |
 | Bind address | `0.0.0.0:8000` |
 | Database | SQLite, `db.sqlite3` |
@@ -51,11 +52,11 @@ that contains `auction_clerk/`, create it if it does not exist:
 ```bash
 python3 -m venv .venv
 .venv/bin/python3 -m pip install --upgrade pip
-.venv/bin/python3 -m pip install django==6.1.3 openpyxl==3.1.5
+.venv/bin/python3 -m pip install -r auction_clerk/requirements.txt
 ```
 
-There is currently no `requirements.txt`; the pinned versions above are the
-supported versions.
+For an existing installation, run the pip install command above from the
+parent directory after updating the code, then restart the server.
 
 Make sure the launcher is executable:
 
@@ -278,6 +279,7 @@ workspace/
         ├── views.py               # Request handlers
         ├── urls.py                # Application URL patterns
         ├── exports.py             # CSV and XLSX generation
+        ├── report.py              # Printable PDF event report (ReportLab)
         ├── tests.py               # Django test suite
         ├── migrations/
         │   ├── 0001_initial.py
@@ -288,7 +290,9 @@ workspace/
             ├── base.html              # Layout, CSS, inline JavaScript
             ├── event_list.html        # List/create/delete events
             ├── event_detail.html      # Workspace, entry forms and totals
-            ├── ledger.html            # Sales ledger and bidders
+            ├── ledger.html            # Sales history
+            ├── bidders.html           # Bidder list and totals
+            ├── bidder_picker.html     # Shared keyboard suggestions
             ├── event_tabs.html        # Shared navigation pills
             ├── catalog_lots.html      # Separate pre-load lots screen
             ├── bidder_lookup.html     # Bidder input + datalist
@@ -388,7 +392,9 @@ Defined in `clerk/urls.py` and included at `/` by `clerk_site/urls.py`.
 | `/` | `event_list` | `event_list` | List/create entry point. |
 | `/events/new/` | `event_new` | `event_form` | Create event. |
 | `/events/<pk>/` | `event_detail` | `event_detail` | Workspace: sale and bidder entry, totals. |
-| `/events/<pk>/ledger/` | `ledger` | `ledger` | Sales newest first by creation time, plus bidders. |
+| `/events/<pk>/ledger/` | `ledger` | `ledger` | Sales history, newest first by creation time. |
+| `/events/<pk>/bidders/` | `bidders` | `bidders` | Bidder list and totals. |
+| `/events/<pk>/report.pdf` | `export_pdf` | `download_pdf` | Printable event report. |
 | `/events/<pk>/lots/` | `catalog_lots` | `catalog_lots` | Separate pre-load lots screen. |
 | `/events/<pk>/edit/` | `event_edit` | `event_form` | Edit event. |
 | `/events/<pk>/delete/` | `event_delete` | `event_delete` | Confirm/delete event. |
@@ -424,7 +430,7 @@ Important implementation details:
   fills blank description/quantity from the pre-loaded lot.
 - New sales with blank lot numbers use `CatalogLot.next_number(event)`: one above
   the highest catalog or recorded number. Edits retain the existing number if blank.
-- `bidder_lookup.html` adds a keyboard picker to the native datalist. Tab accepts
+- `bidder_picker.html` adds a keyboard picker for sale entry and checkout. Tab accepts
   the highlighted label; the server resolves it within the event.
 - Flash messages use Django's session framework.
 - Print CSS hides `.no-print`, `.topbar`, `.tabs`, `.messages`, and `.footer`.

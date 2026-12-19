@@ -104,8 +104,6 @@
     }
     .tabs a:hover { border-color: var(--navy-soft); }
     .tabs a.active { background: var(--navy); border-color: var(--navy); color: white; }
-    .tabs a.delete { color: var(--danger); border-color: #e4bcbc; }
-    .tabs a.delete:hover { background: #f8e3e3; border-color: var(--danger); }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
@@ -195,7 +193,7 @@
             quantity.value = match.quantity;
           } else if (autofilled) {
             if (description.value === autofilled.description) description.value = "";
-            if (quantity.value === autofilled.quantity) quantity.value = "";
+            if (quantity.value === autofilled.quantity) quantity.value = "1";
           }
           autofilled = match;
         }

@@ -200,7 +200,8 @@ class SaleForm(forms.ModelForm):
         # These can be filled from a pre-loaded lot during clean().
         self.fields["description"].required = False
         if not self.instance.pk:
-            self.initial.pop("quantity", None)
+            self.initial.setdefault("quantity", 1)
+            self.fields["quantity"].widget.attrs["tabindex"] = "-1"
         self.bidder_choices = [
             {"id": bidder.pk, "number": bidder.number, "label": str(bidder)}
             for bidder in self.bidder_queryset
