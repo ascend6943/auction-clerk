@@ -33,13 +33,19 @@ class AutomaticLotNumberTests(TestCase):
 
         self.assertEqual(self.record_sale().lot, 6)
 
-    def test_blank_number_still_uses_next_unsold_preloaded_lot(self):
-        CatalogLot.objects.create(
+    def test_manual_sale_reserves_catalog_numbers_until_called(self):
+        reserved = CatalogLot.objects.create(
             event=self.event, number=4, description="Vase", quantity=2
         )
-
-        sale = self.record_sale(description="")
-        self.assertEqual((sale.lot, sale.description, sale.quantity), (4, "Vase", 2))
+        sale = self.record_sale()
+        self.assertEqual((sale.lot, sale.description, sale.quantity), (5, "Lamp", 1))
+        self.assertFalse(reserved.is_sold)
+        url = reverse("event_detail", args=[self.event.pk])
+        data = {"action": "add_sale", "lot": "4", "amount": "6"}
+        self.assertContains(self.client.post(url, data | {"description": "Box"}), "reserved")
+        self.assertRedirects(self.client.post(url, data), url)
+        self.assertTrue(reserved.is_sold)
+        self.assertEqual(self.event.sales.get(lot=4).line_total, Decimal("12.00"))
 
 
 class AuctionWorkflowTests(TestCase):
@@ -50,6 +56,7 @@ class AuctionWorkflowTests(TestCase):
         cls.buyer = Bidder.objects.create(event=cls.event, number=7, name="Ann Smith")
         cls.outsider = Bidder.objects.create(event=cls.other, number=9, name="Pat")
         cls.workspace = reverse("event_detail", args=[cls.event.pk])
+        cls.ledger = reverse("ledger", args=[cls.event.pk])
         cls.catalog = reverse("catalog_lots", args=[cls.event.pk])
         cls.checkout = reverse("checkout_all", args=[cls.event.pk])
         cls.invoice = reverse("checkout_bidder", args=[cls.event.pk, cls.buyer.pk])
@@ -114,8 +121,22 @@ class AuctionWorkflowTests(TestCase):
 
     def test_blank_lot_preserves_entered_quantity(self):
         CatalogLot.objects.create(event=self.event, number=4, description="Vase", quantity=8)
-        self.assertRedirects(self.record(lot="", description="", quantity="2"), self.workspace)
+        self.assertRedirects(self.record(lot="", description="Lamp", quantity="2"), self.workspace)
         self.assertEqual(self.event.sales.get().quantity, 2)
+
+    def test_ledger_is_separate_scoped_and_newest_first(self):
+        self.assertRedirects(self.record(), self.workspace)
+        self.assertRedirects(self.record(lot="30", description="Desk"), self.workspace)
+        self.assertRedirects(self.record(lot="2", description="Tray", bidder_lookup=""), self.workspace)
+        workspace = self.client.get(self.workspace)
+        self.assertContains(workspace, self.ledger)
+        self.assertNotContains(workspace, "<table>")
+        self.assertContains(workspace, "$75.30")
+        self.assertEqual(workspace.context["unassigned_count"], 1)
+        ledger = self.client.get(self.ledger)
+        self.assertEqual([s.lot for s in ledger.context["sales"]], [2, 30, 12])
+        self.assertContains(ledger, "$50.20")
+        self.assertNotContains(ledger, self.outsider.name)
 
     def test_invalid_sales_do_not_save(self):
         for overrides, error in [
@@ -157,7 +178,7 @@ class AuctionWorkflowTests(TestCase):
         self.assertRedirects(self.client.post(reverse("sale_edit", args=[sale.pk]), {
             "lot": "", "description": "Edited lamp", "amount": "8.00",
             "quantity": "3", "bidder_lookup": "",
-        }), self.workspace)
+        }), self.ledger)
         sale.refresh_from_db()
         self.assertEqual((sale.lot, sale.bidder, sale.line_total), (12, None, Decimal("24.00")))
 
@@ -173,10 +194,10 @@ class AuctionWorkflowTests(TestCase):
         delete_sale = reverse("sale_delete", args=[self.event.sales.get().pk])
         self.assertEqual(self.client.get(delete_sale).status_code, 200)
         self.assertTrue(self.event.sales.exists())
-        self.assertRedirects(self.client.post(delete_sale), self.workspace)
+        self.assertRedirects(self.client.post(delete_sale), self.ledger)
         self.assertContains(self.client.get(self.catalog), "Available")
         self.assertRedirects(self.client.post(delete_lot), self.catalog)
-        self.assertRedirects(self.client.post(delete_bidder), self.workspace)
+        self.assertRedirects(self.client.post(delete_bidder), self.ledger)
 
     def test_exports_include_totals_and_lot_status(self):
         CatalogLot.objects.create(event=self.event, number=12, description="Lamp")

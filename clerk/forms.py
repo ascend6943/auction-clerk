@@ -145,7 +145,7 @@ class SaleForm(forms.ModelForm):
         required=False,
         min_value=1,
         label="Lot #",
-        help_text="Type a pre-loaded lot number to fill in the item. Blank = next unsold lot.",
+        help_text="Pre-loading is optional. Leave blank for a new lot, or enter a pre-loaded number to sell that item.",
         widget=forms.TextInput(
             attrs={
                 "list": "lot-options",
@@ -159,7 +159,7 @@ class SaleForm(forms.ModelForm):
     bidder_lookup = forms.CharField(
         required=False,
         label="Bidder",
-        help_text="Type a bidder # or name to find the buyer. Blank = unassigned.",
+        help_text="Type a number or name. Tab accepts the highlighted bidder. Blank = unassigned.",
         widget=forms.TextInput(
             attrs={
                 "list": "bidder-options",
@@ -226,7 +226,7 @@ class SaleForm(forms.ModelForm):
     def clean_lot(self):
         lot = self.cleaned_data.get("lot")
         if lot is None and self.event:
-            lot = self.instance.lot or Sale.next_lot(self.event)
+            lot = self.instance.lot or CatalogLot.next_number(self.event)
         if lot and self.event:
             duplicate = Sale.objects.filter(event=self.event, lot=lot)
             if self.instance.pk:
@@ -244,6 +244,10 @@ class SaleForm(forms.ModelForm):
             catalog_lot = self.catalog_queryset.filter(number=lot).first()
             if catalog_lot and cleaned.get("description") == "":
                 cleaned["description"] = catalog_lot.description
+            elif (catalog_lot and lot != self.instance.lot and cleaned.get("description")
+                  and cleaned["description"] != catalog_lot.description):
+                self.add_error("lot", f"Lot #{lot} is reserved for {catalog_lot.description}. "
+                               "Leave the number blank for a new item.")
         if cleaned.get("description") == "":
             self.add_error("description", "Enter an item description or choose a pre-loaded lot.")
 

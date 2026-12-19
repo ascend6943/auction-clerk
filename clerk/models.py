@@ -131,18 +131,3 @@ class Sale(models.Model):
     @property
     def line_total(self):
         return self.amount * self.quantity
-
-    @classmethod
-    def next_lot(cls, event):
-        used = set(
-            value
-            for value in cls.objects.filter(event=event).values_list("lot", flat=True)
-            if value is not None
-        )
-        catalog_numbers = list(
-            CatalogLot.objects.filter(event=event).order_by("number").values_list("number", flat=True)
-        )
-        for number in catalog_numbers:
-            if number not in used:
-                return number
-        return max(used, default=0) + 1

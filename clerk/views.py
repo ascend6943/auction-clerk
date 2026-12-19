@@ -79,31 +79,29 @@ def event_detail(request, pk):
         messages.success(request, f"Bidder #{bidder.number} added.")
         return redirect("event_detail", pk=event.pk)
 
-    sales = list(event.sales.select_related("bidder").all())
-    bidders = list(event.bidders.prefetch_related("sales").all())
-    rows = []
-    for bidder in bidders:
-        rows.append(
-            {
-                "bidder": bidder,
-                "total": sum((sale.line_total for sale in bidder.sales.all()), 0),
-                "count": len(bidder.sales.all()),
-            }
-        )
+    sales = list(event.sales.order_by().values_list("amount", "quantity", "bidder_id"))
 
     return render(
         request,
         "clerk/event_detail.html",
         {
             "event": event,
-            "sales": sales,
+            "sale_count": len(sales),
             "sale_form": sale_form,
             "bidder_form": bidder_form,
-            "bidder_rows": rows,
-            "total_sales": sum((sale.line_total for sale in sales), 0),
-            "unassigned_count": sum(1 for sale in sales if sale.bidder is None),
+            "total_sales": sum(price * qty for price, qty, _ in sales),
+            "unassigned_count": sum(buyer is None for _, _, buyer in sales),
         },
     )
+
+
+def ledger(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    return render(request, "clerk/ledger.html", {
+        "event": event,
+        "sales": event.sales.select_related("bidder").order_by("-created_at", "-pk"),
+        "bidders": event.bidders.prefetch_related("sales"),
+    })
 
 
 def sale_form(request, pk):
@@ -114,7 +112,7 @@ def sale_form(request, pk):
         if form.is_valid():
             saved = form.save()
             messages.success(request, f"Lot {saved.lot} updated.")
-            return redirect("event_detail", pk=event.pk)
+            return redirect("ledger", pk=event.pk)
     else:
         form = SaleForm(instance=sale, event=event)
     return render(
@@ -124,7 +122,7 @@ def sale_form(request, pk):
             "form": form,
             "title": f"Edit lot {sale.lot or ''}".strip(),
             "submit_label": "Save lot",
-            "cancel_url": "event_detail",
+            "cancel_url": "ledger",
             "cancel_args": [event.pk],
             "event": event,
         },
@@ -137,14 +135,14 @@ def sale_delete(request, pk):
     if request.method == "POST":
         sale.delete()
         messages.success(request, "Lot deleted.")
-        return redirect("event_detail", pk=event.pk)
+        return redirect("ledger", pk=event.pk)
     return render(
         request,
         "clerk/confirm_delete.html",
         {
             "object": sale,
             "description": f"lot {sale.lot} ({sale.description})",
-            "cancel_url": "event_detail",
+            "cancel_url": "ledger",
             "cancel_args": [event.pk],
         },
     )
@@ -158,7 +156,7 @@ def bidder_form(request, pk):
         if form.is_valid():
             saved = form.save()
             messages.success(request, f"Bidder #{saved.number} updated.")
-            return redirect("event_detail", pk=event.pk)
+            return redirect("ledger", pk=event.pk)
     else:
         form = BidderForm(instance=bidder, event=event)
     return render(
@@ -168,7 +166,7 @@ def bidder_form(request, pk):
             "form": form,
             "title": f"Edit bidder #{bidder.number}",
             "submit_label": "Save bidder",
-            "cancel_url": "event_detail",
+            "cancel_url": "ledger",
             "cancel_args": [event.pk],
             "event": event,
         },
@@ -184,18 +182,18 @@ def bidder_delete(request, pk):
             f"Bidder #{bidder.number} has recorded lots. Reassign or delete those "
             "lots before removing the bidder.",
         )
-        return redirect("event_detail", pk=event.pk)
+        return redirect("ledger", pk=event.pk)
     if request.method == "POST":
         bidder.delete()
         messages.success(request, f"Bidder #{bidder.number} removed.")
-        return redirect("event_detail", pk=event.pk)
+        return redirect("ledger", pk=event.pk)
     return render(
         request,
         "clerk/confirm_delete.html",
         {
             "object": bidder,
             "description": f"bidder #{bidder.number}",
-            "cancel_url": "event_detail",
+            "cancel_url": "ledger",
             "cancel_args": [event.pk],
         },
     )

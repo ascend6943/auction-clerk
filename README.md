@@ -12,9 +12,10 @@ ledger, numbered bidders, per-bidder checkout sheets, and spreadsheet exports.
 ## Features
 
 - Multiple sale events, each with its own bidders and lots; delete an event from the sale list or its workspace (with confirmation).
-- Pre-load lot numbers and items on their own screen (linked by a pill from the workspace); typing a lot number in Record a sale fills in the item and quantity.
+- Optionally pre-load lots to reserve their numbers. Type a reserved number to fill in its item and quantity, or leave the number blank for a new item.
+- Review sales newest first and jump to the bidder list under **Ledger & bidders**.
 - Quick entry of lots: enter the amount and buyer at sale time.
-- Bidder picker accepts typed bidder numbers or names with autocomplete suggestions.
+- Type a bidder number or name and press Tab to accept the highlighted suggestion.
 - Bidders are numbered from 1 within each event; names/phones can be added later.
 - Live totals for the sale, each bidder, and unassigned lots.
 - Printable checkout sheets: find one buyer by number/name, or print all at once.

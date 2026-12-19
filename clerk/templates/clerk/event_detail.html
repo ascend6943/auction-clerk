@@ -11,8 +11,8 @@
 
   <div class="stats">
     <div class="stat"><b>${{ total_sales|floatformat:2 }}</b><small>Total sales</small></div>
-    <div class="stat"><b>{{ sales|length }}</b><small>Lots recorded</small></div>
-    <div class="stat"><b>{{ bidder_rows|length }}</b><small>Bidders</small></div>
+    <div class="stat"><b>{{ sale_count }}</b><small>Lots recorded</small></div>
+    <div class="stat"><b>{{ sale_form.bidder_choices|length }}</b><small>Bidders</small></div>
     <div class="stat"><b>{{ unassigned_count }}</b><small>Unassigned lots</small></div>
   </div>
 
@@ -55,68 +55,4 @@
       </form>
     </section>
   </div>
-
-  <section class="card">
-    <h2>Sales ledger</h2>
-    {% if sales %}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Lot</th><th>Description</th><th class="num">Amount</th><th class="num">Qty</th><th class="num">Total</th><th>Bidder</th><th class="no-print"></th></tr>
-          </thead>
-          <tbody>
-            {% for sale in sales %}
-              <tr>
-                <td>{{ sale.lot|default:"—" }}</td>
-                <td>{{ sale.description }}</td>
-                <td class="num">${{ sale.amount|floatformat:2 }}</td>
-                <td class="num">{{ sale.quantity }}</td>
-                <td class="num"><strong>${{ sale.line_total|floatformat:2 }}</strong></td>
-                <td>
-                  {% if sale.bidder %}
-                    <a href="{% url 'checkout_bidder' event.pk sale.bidder.pk %}">#{{ sale.bidder.number }}</a>
-                    {{ sale.bidder.name }}
-                  {% else %}<span class="muted">Unassigned</span>{% endif %}
-                </td>
-                <td class="no-print row-actions">
-                  <a class="btn small secondary" href="{% url 'sale_edit' sale.pk %}">Edit</a>
-                  <a class="btn small secondary" href="{% url 'sale_delete' sale.pk %}">Delete</a>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="empty">No lots recorded yet. Use the form above to record the first sale.</p>
-    {% endif %}
-  </section>
-
-  <section class="card">
-    <h2>Bidders</h2>
-    {% if bidder_rows %}
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th class="num">Lots</th><th class="num">Total</th><th class="no-print"></th></tr></thead>
-          <tbody>
-            {% for row in bidder_rows %}
-              <tr>
-                <td><a href="{% url 'checkout_bidder' event.pk row.bidder.pk %}">#{{ row.bidder.number }}</a></td>
-                <td>{{ row.bidder.name|default:"—" }}</td>
-                <td>{{ row.bidder.phone|default:"—" }}</td>
-                <td class="num">{{ row.count }}</td>
-                <td class="num">${{ row.total|floatformat:2 }}</td>
-                <td class="no-print row-actions">
-                  <a class="btn small secondary" href="{% url 'bidder_edit' row.bidder.pk %}">Edit</a>
-                  <a class="btn small secondary" href="{% url 'bidder_delete' row.bidder.pk %}">Delete</a>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="empty">No bidders registered yet.</p>
-    {% endif %}
-  </section>
 {% endblock %}

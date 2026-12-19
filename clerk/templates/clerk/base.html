@@ -67,6 +67,15 @@
     .field-grid .wide { grid-column: 1 / -1; }
     .field { margin-bottom: 12px; }
     .field-grid .field { margin-bottom: 0; }
+    .bidder-picker { position: relative; }
+    #bidder-results {
+      position: absolute; z-index: 2; width: 100%; max-height: 12rem; overflow-y: auto;
+      background: white; border: 1px solid var(--line); border-radius: 6px;
+      box-shadow: 0 5px 14px #14293f24;
+    }
+    #bidder-results [role=option] { cursor: pointer; padding: 7px 10px; overflow-wrap: anywhere; }
+    #bidder-results [role=option]:hover { background: var(--bg); }
+    #bidder-results [role=option][aria-selected=true] { background: var(--navy); color: white; }
     label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; padding: 9px 10px; border: 1px solid #c5c9ce; border-radius: 6px;

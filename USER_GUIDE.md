@@ -34,7 +34,8 @@ After you open an event, the row of pills across the top gives you:
 
 | Pill | Purpose |
 | --- | --- |
-| **Workspace** | Record sales, add bidders, and view the sales ledger. |
+| **Workspace** | Record sales, add bidders, and check totals. |
+| **Ledger & bidders** | Review sales newest first, correct records, or jump to the bidder list. |
 | **Pre-load lots** | Enter item descriptions and lot numbers before the sale. |
 | **Checkout sheets** | Find or print buyer checkout sheets. |
 | **Sale details** | Edit the event title, date, location, and notes. |
@@ -117,8 +118,9 @@ Type the lot number in **Lot #**. The browser suggests pre-loaded numbers, and
 the description and quantity fill in automatically. Enter the **amount** and
 **buyer** at the time of the sale.
 
-If you leave **Lot #** blank, the app uses the next unsold pre-loaded lot. If all
-pre-loaded lots are sold, it assigns the next unused number.
+Leave **Lot #** blank and type a description for a new item. Its number will be
+one higher than the largest recorded or pre-loaded number for the event.
+For example, if lots 1–10 are reserved, your first manual item is lot 11.
 
 ### Choosing the buyer
 
@@ -129,7 +131,9 @@ The **Bidder** field accepts:
 - Part of a name, such as `ann`
 - The full suggestion text, such as `#7 - Ann Smith`
 
-If two bidders have similar names, the app asks you to use the bidder number.
+Check the highlighted suggestion and press **Tab** to accept it and move to Notes.
+Use the arrow keys to change the selection or **Esc** to dismiss the suggestions.
+If names are similar, check the bidder number before accepting.
 Leaving the field blank records the lot as **Unassigned**; you can edit it later.
 
 ### Totals and corrections

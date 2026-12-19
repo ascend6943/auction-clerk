@@ -287,7 +287,8 @@ workspace/
         └── templates/clerk/
             ├── base.html              # Layout, CSS, inline JavaScript
             ├── event_list.html        # List/create/delete events
-            ├── event_detail.html      # Workspace, sale entry, ledgers
+            ├── event_detail.html      # Workspace, entry forms and totals
+            ├── ledger.html            # Sales ledger and bidders
             ├── event_tabs.html        # Shared navigation pills
             ├── catalog_lots.html      # Separate pre-load lots screen
             ├── bidder_lookup.html     # Bidder input + datalist
@@ -386,7 +387,8 @@ Defined in `clerk/urls.py` and included at `/` by `clerk_site/urls.py`.
 | --- | --- | --- | --- |
 | `/` | `event_list` | `event_list` | List/create entry point. |
 | `/events/new/` | `event_new` | `event_form` | Create event. |
-| `/events/<pk>/` | `event_detail` | `event_detail` | Workspace: sale entry, bidders, ledgers. |
+| `/events/<pk>/` | `event_detail` | `event_detail` | Workspace: sale and bidder entry, totals. |
+| `/events/<pk>/ledger/` | `ledger` | `ledger` | Sales newest first by creation time, plus bidders. |
 | `/events/<pk>/lots/` | `catalog_lots` | `catalog_lots` | Separate pre-load lots screen. |
 | `/events/<pk>/edit/` | `event_edit` | `event_form` | Edit event. |
 | `/events/<pk>/delete/` | `event_delete` | `event_delete` | Confirm/delete event. |
@@ -420,8 +422,10 @@ Important implementation details:
 - Lot-number autofill is client-side in `base.html` using the `lot-options`
   datalist and `data-description` / `data-quantity` attributes. The server also
   fills blank description/quantity from the pre-loaded lot.
-- A blank sale lot uses `Sale.next_lot(event)`: first unsold pre-loaded number,
-  otherwise the highest used number plus one.
+- New sales with blank lot numbers use `CatalogLot.next_number(event)`: one above
+  the highest catalog or recorded number. Edits retain the existing number if blank.
+- `bidder_lookup.html` adds a keyboard picker to the native datalist. Tab accepts
+  the highlighted label; the server resolves it within the event.
 - Flash messages use Django's session framework.
 - Print CSS hides `.no-print`, `.topbar`, `.tabs`, `.messages`, and `.footer`.
 

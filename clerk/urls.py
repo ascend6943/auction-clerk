@@ -6,6 +6,7 @@ urlpatterns = [
     path("", views.event_list, name="event_list"),
     path("events/new/", views.event_form, name="event_new"),
     path("events/<int:pk>/", views.event_detail, name="event_detail"),
+    path("events/<int:pk>/ledger/", views.ledger, name="ledger"),
     path("events/<int:pk>/lots/", views.catalog_lots, name="catalog_lots"),
     path("events/<int:pk>/edit/", views.event_form, name="event_edit"),
     path("events/<int:pk>/delete/", views.event_delete, name="event_delete"),
