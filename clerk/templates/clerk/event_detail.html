@@ -16,7 +16,7 @@
     <div class="stat"><b>{{ unassigned_count }}</b><small>Unassigned lots</small></div>
   </div>
 
-  <div class="two-col">
+  <div class="two-col" id="workspace-entry">
     <section class="card no-print">
       <h2>Record a sale</h2>
       <form method="post">
@@ -55,4 +55,13 @@
       </form>
     </section>
   </div>
+  <script>
+    document.querySelectorAll('#workspace-entry button[type="submit"]').forEach(button => {
+      button.addEventListener("keydown", event => {
+        if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+        event.preventDefault();
+        document.getElementById("{{ sale_form.lot.id_for_label }}").focus();
+      });
+    });
+  </script>
 {% endblock %}

@@ -202,6 +202,7 @@ class SaleForm(forms.ModelForm):
         if not self.instance.pk:
             self.initial.setdefault("quantity", 1)
             self.fields["quantity"].widget.attrs["tabindex"] = "-1"
+            self.fields["notes"].widget.attrs["tabindex"] = "-1"
         self.bidder_choices = [
             {"id": bidder.pk, "number": bidder.number, "label": str(bidder)}
             for bidder in self.bidder_queryset

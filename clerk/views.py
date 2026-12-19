@@ -67,8 +67,10 @@ def event_detail(request, pk):
 
     sale_form = SaleForm(request.POST if action == "add_sale" else None, event=event)
     bidder_form = BidderForm(
-        request.POST if action == "add_bidder" else None, event=event
+        request.POST if action == "add_bidder" else None, event=event, auto_id="id_bidder_%s"
     )
+    if request.method == "GET":
+        sale_form.fields["lot"].widget.attrs["autofocus"] = True
 
     if action == "add_sale" and sale_form.is_valid():
         sale = sale_form.save()

@@ -103,6 +103,11 @@ when that bidder has no recorded sales; reassign or delete the sales first.
 
 On the **Workspace**, use **Record a sale**.
 
+Tab moves from **Lot # → Description → Amount → Bidder → Record sale → Lot #**.
+Click Quantity or sale Notes to change them. To register a buyer, click **Bidder #**
+in **Add a bidder**. Tab moves through Name, Phone, Notes and Add bidder, then
+returns to Lot #. Press Enter on either button to save; Tab alone does not save.
+
 | Field | What to enter |
 | --- | --- |
 | **Lot #** | Type a pre-loaded lot number, or leave blank. |
