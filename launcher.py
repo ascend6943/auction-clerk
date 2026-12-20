@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
@@ -36,6 +37,7 @@ class Manager:
     process = None
     closing = False
     ready = False
+    stop_deadline = None
 
     def __init__(self, root, folder):
         self.root = root
@@ -122,9 +124,11 @@ class Manager:
         self.root.after(150, self.monitor)
 
     def monitor(self):
-        if self.pipe.poll():
+        # Windows can raise BrokenPipeError in poll() itself after the worker
+        # exits. During shutdown only the process handle matters.
+        if self.stop_deadline is None:
             try:
-                kind, value = self.pipe.recv()
+                kind, value = self.pipe.recv() if self.pipe.poll() else (None, None)
             except (EOFError, OSError):
                 kind = None
             if kind == "error":
@@ -148,11 +152,21 @@ class Manager:
                 except OSError as error:
                     messagebox.showwarning("Could not remember settings", str(error))
         if self.process.is_alive():
+            if self.stop_deadline is not None and time.monotonic() >= self.stop_deadline:
+                # Allow Waitress its full 30-second grace period before escalation.
+                self.stop_deadline = time.monotonic() + 5
+                self.error = "Server did not respond and was forced to stop. Check the last sale before continuing."
+                try:
+                    self.process.kill()
+                except OSError as error:
+                    self.state("Could not stop server", str(error), busy=True)
             self.root.after(300, self.monitor)
             return
         self.process.join()
+        self.process.close()
         self.pipe.close()
         self.process = None
+        self.stop_deadline = None
         if self.closing:
             self.root.destroy()
             return
@@ -164,9 +178,10 @@ class Manager:
     def toggle_server(self):
         if self.process is None:
             self.start()
-        else:
+        elif self.stop_deadline is None:
             self.ready = False
-            self.state("Stopping…", busy=True)
+            self.stop_deadline = time.monotonic() + 35
+            self.state("Stopping…", "Waiting for the server to finish active requests.", busy=True)
             try:
                 self.pipe.send("stop")
             except OSError:
@@ -212,6 +227,46 @@ class Manager:
                 messagebox.showinfo("Copy saved", f"Saved all events to:\n{name}\n\nYou are still using the original.")
 
 
+def test_launcher(folder):
+    """Drive the actual Tk callbacks, including stop/restart on the same port."""
+    import socket
+
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    (folder / "settings.json").write_text(json.dumps({
+        "database": str(folder / "Transfer.sqlite3"), "port": port, "lan": False,
+    }), encoding="utf-8")
+    root = tk.Tk()
+    root.withdraw()
+    manager = Manager(root, folder)
+
+    def wait_for(condition):
+        deadline = time.monotonic() + 15
+        while not condition():
+            if time.monotonic() > deadline:
+                raise RuntimeError("Launcher state transition timed out")
+            root.update()
+            time.sleep(0.02)
+
+    try:
+        for _ in range(2):
+            wait_for(lambda: manager.ready)
+            with urlopen(manager.url, timeout=5) as page:
+                assert b"Demo" in page.read()
+            manager.toggle.invoke()
+            wait_for(lambda: manager.process is None)
+            assert not manager.error and manager.status.cget("text") == "Stopped"
+            manager.toggle.invoke()
+        wait_for(lambda: manager.ready)
+        manager.quit()
+        wait_for(lambda: manager.process is None)
+    finally:
+        if manager.process is not None:
+            manager.process.kill()
+            manager.process.join(5)
+
+
 def smoke_test():
     """Exercise the frozen application with disposable files and no network sharing."""
     with tempfile.TemporaryDirectory() as temp:
@@ -248,6 +303,8 @@ def smoke_test():
                     process.terminate()
                     raise RuntimeError("Server did not stop")
             assert process.exitcode == 0
+        if sys.platform == "win32" or os.environ.get("DISPLAY"):
+            test_launcher(Path(temp))
 
 
 if __name__ == "__main__":

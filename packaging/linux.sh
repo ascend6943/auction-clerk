@@ -29,7 +29,7 @@ sed 's|^Exec=.*|Exec=/opt/auction-clerk/AuctionClerk|' "$app/auction-clerk.deskt
 cp auction-clerk.png "$deb/usr/share/icons/hicolor/256x256/apps/"
 cat >"$deb/DEBIAN/control" <<'EOF'
 Package: auction-clerk
-Version: 1.0.0
+Version: 1.0.1
 Architecture: amd64
 Maintainer: ascend6943 <ascend6943@users.noreply.github.com>
 Description: Auction Clerk Server with bundled offline runtime and manuals

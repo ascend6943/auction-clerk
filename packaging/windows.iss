@@ -1,7 +1,7 @@
 [Setup]
 AppId=Ascend6943.AuctionClerk
 AppName=Auction Clerk Server
-AppVersion=1.0.0
+AppVersion=1.0.1
 DefaultDirName={localappdata}\Programs\Auction Clerk
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
