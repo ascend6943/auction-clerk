@@ -125,7 +125,7 @@ class Manager:
         if self.pipe.poll():
             try:
                 kind, value = self.pipe.recv()
-            except EOFError:
+            except (EOFError, OSError):
                 kind = None
             if kind == "error":
                 self.error = value
@@ -140,8 +140,13 @@ class Manager:
                 else:
                     info += "Network sharing is off."
                 self.state("Server running", info)
-                self.config.write_text(json.dumps({"database": str(self.path), "port": value,
+                try:
+                    pending = self.config.with_suffix(".tmp")
+                    pending.write_text(json.dumps({"database": str(self.path), "port": value,
                                                    "lan": self.lan.get()}), encoding="utf-8")
+                    pending.replace(self.config)
+                except OSError as error:
+                    messagebox.showwarning("Could not remember settings", str(error))
         if self.process.is_alive():
             self.root.after(300, self.monitor)
             return
@@ -235,6 +240,7 @@ def smoke_test():
                 else:
                     with urlopen(f"http://127.0.0.1:{value}/") as page:
                         assert b"Demo" in page.read()
+                pipe.send("stop")
             finally:
                 pipe.close()
                 process.join(15)

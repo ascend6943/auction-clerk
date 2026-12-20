@@ -87,9 +87,13 @@ def serve(pipe, path, port, lan, create):
             except OSError as error:
                 raise RuntimeError(f"Cannot use port {port}. Choose another port, such as {port+1}.") from error
             try:
-                pipe.send(("ready", server.effective_port))
+                pipe.send(("ready", int(server.effective_port)))
                 while not pipe.poll():
                     wasyncore.loop(timeout=0.2, count=1, map=server._map)
+                try:
+                    pipe.recv()
+                except (EOFError, OSError):
+                    pass  # Launcher was closed.
             finally:
                 server.task_dispatcher.shutdown(timeout=30)
                 wasyncore.close_all(map=server._map)
