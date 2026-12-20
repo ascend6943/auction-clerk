@@ -1,0 +1,10 @@
+{% extends "clerk/base.html" %}
+{% block title %}Help | Auction Clerk{% endblock %}
+{% block content %}
+  <div class="tabs no-print">
+    <a href="{% url 'help' %}" {% if not technical %}class="active"{% endif %}>User guide</a>
+    <a href="{% url 'technical' %}" {% if technical %}class="active"{% endif %}>Technical manual</a>
+    <button class="btn secondary" data-print>Print</button>
+  </div>
+  <article class="card manual">{{ document|safe }}</article>
+{% endblock %}

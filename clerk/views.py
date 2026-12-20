@@ -1,10 +1,24 @@
+import markdown
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .exports import export_csv, export_xlsx
 from .forms import BidderForm, CatalogLotForm, EventForm, SaleForm, find_bidder
 from .models import Bidder, CatalogLot, Event, Sale
+
+
+def help_page(request, technical=False):
+    filename = "TECHNICAL_MANUAL.md" if technical else "USER_GUIDE.md"
+    text = (settings.BASE_DIR / filename).read_text(encoding="utf-8")
+    return render(request, "clerk/help.html", {
+        "technical": technical,
+        "document": markdown.markdown(text, extensions=[
+            "markdown.extensions.tables", "markdown.extensions.fenced_code",
+            "markdown.extensions.toc",
+        ]),
+    })
 
 
 def event_list(request):

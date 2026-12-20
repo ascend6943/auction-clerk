@@ -5,6 +5,19 @@ built for one or a few modest family auctions, not for commercial auction houses
 or public internet use. It replaces a manual clerking spreadsheet: a sales
 ledger, numbered bidders, per-bidder checkout sheets, and spreadsheet exports.
 
+## Download and run offline
+
+Get the [latest release](https://github.com/ascend6943/auction-clerk/releases/latest).
+Choose **AuctionClerk-Setup-x64.exe** for Windows, **AuctionClerk-Server-amd64.deb**
+for Ubuntu/Debian, or the portable Windows EXE or Linux AppImage. Each package
+includes the server, Python, app dependencies and manuals. No pip or internet
+connection is required on the auction computer.
+
+Launch **Auction Clerk Server**, then click **Open Auction Clerk**. Other devices
+use the displayed LAN address in their browsers. Use **Save a copy** to transfer
+all records. Stop the server to **Open database**. See the
+[User Guide](USER_GUIDE.md) for setup, transfer and printing instructions.
+
 ## Screenshot
 
 ![Auction Clerk workspace for a test family sale](docs/auction-clerk-workspace.png)
@@ -28,7 +41,7 @@ ledger, numbered bidders, per-bidder checkout sheets, and spreadsheet exports.
 - `TECHNICAL_MANUAL.md` — installation, port binding, file layout, configuration,
   backups, and troubleshooting.
 
-## Running
+## Running from source
 
 From this directory:
 

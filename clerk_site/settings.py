@@ -28,7 +28,7 @@ def _load_secret_key():
 
 SECRET_KEY = _load_secret_key()
 
-DEBUG = True
+DEBUG = not os.environ.get("AUCTION_DATABASE")
 
 # The app is intended for use by clerks on the local network.
 ALLOWED_HOSTS = ["*"]
@@ -71,7 +71,7 @@ ASGI_APPLICATION = "clerk_site.asgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("AUCTION_DATABASE") or BASE_DIR / "db.sqlite3",
         "OPTIONS": {"timeout": 20},
     }
 }

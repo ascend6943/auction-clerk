@@ -10,6 +10,46 @@ There is **no login screen** and no sample data. Use it only on a trusted LAN.
 Data is saved in the app's database as you work; stopping the server does not
 delete it.
 
+## Quick start for the desktop edition
+
+1. On **one computer**, download the installer for your system from the
+   [GitHub releases page](https://github.com/ascend6943/auction-clerk/releases/latest).
+   You can bring the file on a USB drive. No internet connection or Python
+   installation is needed to run it.
+2. **Windows 10/11 (64-bit):** double-click **AuctionClerk-Setup-x64.exe** and
+   follow the prompts, or run **AuctionClerk.exe** directly without installing.
+   **Ubuntu/Debian (64-bit Intel/AMD):** open **AuctionClerk-Server-amd64.deb**
+   with your software installer. For other compatible Linux desktops, open the
+   AppImage's Properties, allow it to run as a program, then double-click it.
+3. Launch **Auction Clerk Server**. Wait for **Server running**, then click
+   **Open Auction Clerk**. The first run creates an empty database. Keep the
+   server window open until everyone is finished. Closing it stops service.
+4. On other computers, phones or tablets, connect to the same trusted network.
+   Type the **Other devices** address into a browser's address bar, including
+   `http://` and the port. If more than one address appears, use the address
+   for the network you share. Allow firewall access on private networks only.
+   No installation is needed on those devices.
+5. For this computer only, click **Stop server**, uncheck **Share on trusted
+   network**, and click **Start server**. You can change the port while stopped.
+   If the port is busy, stop the older server or use a different port such as 8001.
+
+Click **Help** on any page to open these guides offline in a new tab.
+
+## Open or move your auction records
+
+- **Use existing records:** Stop the old server. In Auction Clerk Server, click
+  **Stop server → Open database** and choose the existing `db.sqlite3` or a saved
+  `.sqlite3` copy. The launcher starts the server with that file and remembers it.
+  It edits that file in place. Confirm the correct events appear before clerking.
+- **Transfer or back up:** Finish entering sales, then click **Save a copy**.
+  Choose a new filename on a USB drive or in a backup folder. This saves **all**
+  events, lots, bidders, and sales together. It does not switch the active file.
+  Stop the old server before moving to the new machine. Copy the saved file to a
+  writable local folder there (such as Documents), then use **Open database**.
+  Keep the original until you verify the totals. Copies do not synchronize.
+- **New database** creates a separate empty file. To add just one event, use
+  **New sale event** instead. CSV, XLSX and PDF exports are not database backups.
+
 ## Opening the app
 
 On the computer running the app:

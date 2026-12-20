@@ -5,6 +5,40 @@ storage, configuration, testing, backups, and troubleshooting.
 
 For day-to-day use, see `USER_GUIDE.md`.
 
+## Desktop edition and offline installation
+
+The release packages include a Python runtime, Tk launcher, Django, Waitress,
+SQLite, migrations, export libraries, templates and both manuals. They require
+a compatible 64-bit desktop OS and a local browser, not a network download.
+See the User Guide for installation and transfer steps. The development
+instructions below apply to the source checkout, not the installed application.
+
+- Windows: the per-user setup installs under `%LOCALAPPDATA%\Programs\Auction Clerk`.
+  The standalone EXE runs directly. Both use `%LOCALAPPDATA%\AuctionClerk` for data.
+- Linux: the Debian package installs under `/opt/auction-clerk` and adds a menu
+  shortcut. The AppImage is portable. Data lives under
+  `~/.local/share/AuctionClerk` or `$XDG_DATA_HOME/AuctionClerk`.
+  If FUSE is unavailable, run `./AuctionClerk-x86_64.AppImage --appimage-extract-and-run`.
+  For a permanent offline extraction, run `./AuctionClerk-x86_64.AppImage --appimage-extract`
+  in an empty directory, then launch `squashfs-root/AppRun`.
+- `settings.json` remembers the last successful file path, port and sharing mode.
+  The default database is `Auction Clerk.sqlite3`. Files selected elsewhere stay
+  there. If a remembered file is missing, locate it with Open database. Reinstalling
+  does not import an old checkout automatically. Do not open a shared network file
+  from multiple servers; use one local disk and connect browsers to that server.
+- `launcher.py` manages a separate `server.py` process. It binds Waitress to
+  127.0.0.1 or 0.0.0.0, defaults to TCP 8000, disables debug pages and sets
+  a fresh Django key for each start. All database controls are local to the
+  launcher. The web app has no accounts. Keep it on a private, trusted network.
+- Open checks the SQLite file and application tables. Before applying older app
+  migrations it creates a dated copy alongside the file. Save a copy uses the
+  SQLite backup API. Do not delete a lock file to bypass an active server.
+  If the folder is read-only, use a writable local copy. If a LAN address changes,
+  stop and restart to refresh the displayed addresses.
+- The release build uses `packaging/build.py`, `packaging/linux.sh` and
+  `packaging/windows.iss`. Run the executable with `--smoke-test` to exercise
+  startup, offline manuals, reports and database transfer on temporary files.
+
 ## 1. Scope and design
 
 Auction Clerk is a Django application served over a LAN with Django's development

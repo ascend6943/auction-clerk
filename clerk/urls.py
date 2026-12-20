@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path("", views.event_list, name="event_list"),
+    path("help/", views.help_page, name="help"),
+    path("help/technical/", views.help_page, {"technical": True}, name="technical"),
     path("events/new/", views.event_form, name="event_new"),
     path("events/<int:pk>/", views.event_detail, name="event_detail"),
     path("events/<int:pk>/ledger/", views.ledger, name="ledger"),

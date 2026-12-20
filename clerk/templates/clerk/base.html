@@ -121,6 +121,10 @@
     .empty { color: var(--muted); padding: 14px 0; }
     .event-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
     .footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+    .manual { max-width: 900px; margin: auto; line-height: 1.6; overflow-wrap: anywhere; }
+    .manual h2 { margin-top: 24px; }
+    .manual pre { white-space: pre-wrap; background: var(--bg); padding: 12px; }
+    .manual code { font-size: .95em; }
     .invoice {
       background: white; border: 1px solid var(--line); border-radius: 8px;
       padding: 26px; max-width: 820px; margin: 0 auto 24px;
@@ -145,6 +149,7 @@
     <div class="brand">Auction <span>Clerk</span></div>
     <nav class="topnav">
       <a href="{% url 'event_list' %}">Sale events</a>
+      <a href="{% url 'help' %}" target="_blank" rel="noopener">Help</a>
     </nav>
   </header>
   <main class="wrap">
