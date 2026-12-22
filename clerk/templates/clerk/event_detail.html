@@ -1,11 +1,56 @@
 {% extends "clerk/base.html" %}
 {% block title %}{{ event.title }} | Auction Clerk{% endblock %}
+{% block extra_head %}
+  <style>
+    @media screen and (min-width: 821px) and (max-height: 1000px) {
+      .topbar { padding-block: 8px; }
+      .wrap { padding-block: 8px 6px; }
+      .workspace-heading {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 12px;
+      }
+      .workspace-heading h1, .workspace-heading .muted { margin-bottom: 0; }
+      .workspace-heading h1, #workspace-entry h2 { line-height: 1.2; }
+      .workspace-heading, .messages, .tabs, .stats { margin-bottom: 10px; }
+      .message { padding-block: 5px; }
+      .tabs a { padding-block: 5px; }
+      .stat {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        padding-block: 6px;
+      }
+      .footer { margin: 0; }
+
+      #workspace-entry .card { padding: 12px 16px; margin-bottom: 0; }
+      #workspace-entry h2, #workspace-entry .muted { margin-bottom: 6px; }
+      #workspace-entry .field-grid, #workspace-entry .bidder-contact {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+      }
+      #workspace-entry .field-grid > .wide { grid-column: auto; }
+      #workspace-entry .field { margin-bottom: 8px; }
+      #workspace-entry .field-grid .field { margin-bottom: 0; }
+      #workspace-entry label { margin-bottom: 2px; }
+      #workspace-entry input, #workspace-entry textarea, #workspace-entry .btn {
+        padding-block: 6px;
+      }
+      #workspace-entry .actions { margin-top: 8px; }
+    }
+  </style>
+{% endblock %}
 {% block content %}
-  <h1>{{ event.title }}</h1>
-  <p class="muted">
-    {{ event.sale_date|date:"l, F j, Y" }}
-    {% if event.location %}&middot; {{ event.location }}{% endif %}
-  </p>
+  <div class="workspace-heading">
+    <h1>{{ event.title }}</h1>
+    <p class="muted">
+      {{ event.sale_date|date:"l, F j, Y" }}
+      {% if event.location %}&middot; {{ event.location }}{% endif %}
+    </p>
+  </div>
 
   {% include "clerk/event_tabs.html" with active="workspace" %}
 
@@ -48,8 +93,10 @@
         <input type="hidden" name="action" value="add_bidder">
         {% if bidder_form.non_field_errors %}<div class="errors">{{ bidder_form.non_field_errors }}</div>{% endif %}
         {% include "clerk/field.html" with field=bidder_form.number %}
-        {% include "clerk/field.html" with field=bidder_form.name %}
-        {% include "clerk/field.html" with field=bidder_form.phone %}
+        <div class="bidder-contact">
+          {% include "clerk/field.html" with field=bidder_form.name %}
+          {% include "clerk/field.html" with field=bidder_form.phone %}
+        </div>
         {% include "clerk/field.html" with field=bidder_form.notes %}
         <div class="actions"><button class="btn" type="submit">Add bidder</button></div>
       </form>
